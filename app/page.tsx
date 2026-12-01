@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Heart, Search, ShieldCheck, TrendingDown, Bell, ArrowUpRight, Sparkles } from "lucide-react";
 import { categories, products, type Product } from "@/lib/products";
 
@@ -23,7 +23,7 @@ function ProductCard({product,onCompare,saved,onSave}:{product:Product;onCompare
 }
 export default function Home(){
   const [query,setQuery]=useState(""); const [category,setCategory]=useState("All"); const [sort,setSort]=useState("recommended");
-  const [saved,setSaved]=useState<string[]>([]); const [selected,setSelected]=useState<Product|null>(null); const [watchOnly,setWatchOnly]=useState(false);
+  const [saved,setSaved]=useState<string[]>([]); const [selected,setSelected]=useState<Product|null>(null); const [watchOnly,setWatchOnly]=useState(false);\n  useEffect(()=>{ try { const raw=window.localStorage.getItem("altamash-shopping-watchlist"); if(raw){ const parsed:unknown=JSON.parse(raw); if(Array.isArray(parsed)) setSaved(parsed.filter((x):x is string=>typeof x==="string")); } } catch { /* Ignore malformed or unavailable browser storage. */ } },[]);\n  useEffect(()=>{ try { window.localStorage.setItem("altamash-shopping-watchlist",JSON.stringify(saved)); } catch { /* Watchlist remains usable for this session if storage is blocked. */ } },[saved]);
   const filtered=useMemo(()=>products.filter(p=>(category==="All"||p.category===category)&&(!watchOnly||saved.includes(p.id))&&(p.name.toLowerCase().includes(query.toLowerCase())||p.category.toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>sort==="price"?Math.min(...a.offers.map(o=>o.price))-Math.min(...b.offers.map(o=>o.price)):sort==="discount"?(b.sampleMrp-b.samplePrice)/b.sampleMrp-(a.sampleMrp-a.samplePrice)/a.sampleMrp:0),[query,category,sort,watchOnly,saved]);
   const toggleSave=(id:string)=>setSaved(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
   return <main><header className="container topbar"><a className="brand" href="#"><span className="brand-mark">A</span><span>ALTAMASH <b>SHOPPING AI</b></span></a><nav className="nav-links"><a href="#products">Explore</a><a href="#how">How it works</a><button className="nav-watch" onClick={()=>{setWatchOnly(v=>!v);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}}><Heart size={15}/> Watchlist ({saved.length})</button></nav></header>
