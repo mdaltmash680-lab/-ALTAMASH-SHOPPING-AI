@@ -1,0 +1,1 @@
+import { NextResponse } from "next/server"; import { products } from "@/lib/products"; export const dynamic="force-static"; export async function GET(){return NextResponse.json({source:"demo",live:false,disclaimer:"Sample catalogue and prices only; not live retailer data.",count:products.length,products});}
